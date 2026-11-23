@@ -1,0 +1,3 @@
+Mac compiler syntax-only check with Linux conditional branch enabled. NOT ARM or Linux-platform validation.
+
+Exit code: 0

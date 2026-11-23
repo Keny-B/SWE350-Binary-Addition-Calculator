@@ -1,0 +1,230 @@
+$date
+  Sun Nov 22 19:23:42 2026
+$end
+$version
+  GHDL v0
+$end
+$timescale
+  1 fs
+$end
+$scope module standard $end
+$upscope $end
+$scope module textio $end
+$upscope $end
+$scope module std_logic_1164 $end
+$upscope $end
+$scope module numeric_std $end
+$upscope $end
+$scope module env $end
+$upscope $end
+$scope module tb_binary_adder $end
+$var reg 2 ! operand_a[1:0] $end
+$var reg 2 " operand_b[1:0] $end
+$var reg 4 # packed_operands[3:0] $end
+$var reg 3 $ direct_sum[2:0] $end
+$var reg 3 % packed_sum[2:0] $end
+$scope module direct_dut $end
+$var reg 2 & operand_a[1:0] $end
+$var reg 2 ' operand_b[1:0] $end
+$var reg 3 ( sum[2:0] $end
+$upscope $end
+$scope module packed_dut $end
+$var reg 4 ) packed_operands[3:0] $end
+$var reg 3 * sum[2:0] $end
+$scope module arithmetic_core $end
+$var reg 2 + operand_a[1:0] $end
+$var reg 2 , operand_b[1:0] $end
+$var reg 3 - sum[2:0] $end
+$upscope $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+b00 !
+b00 "
+b0000 #
+b000 $
+b000 %
+b00 &
+b00 '
+b000 (
+b0000 )
+b000 *
+b00 +
+b00 ,
+b000 -
+#10000000
+b01 !
+b0001 #
+b001 $
+b001 %
+b01 &
+b001 (
+b0001 )
+b001 *
+b01 +
+b001 -
+#20000000
+b10 !
+b0010 #
+b010 $
+b010 %
+b10 &
+b010 (
+b0010 )
+b010 *
+b10 +
+b010 -
+#30000000
+b11 !
+b0011 #
+b011 $
+b011 %
+b11 &
+b011 (
+b0011 )
+b011 *
+b11 +
+b011 -
+#40000000
+b00 !
+b01 "
+b0100 #
+b001 $
+b001 %
+b00 &
+b01 '
+b001 (
+b0100 )
+b001 *
+b00 +
+b01 ,
+b001 -
+#50000000
+b01 !
+b0101 #
+b010 $
+b010 %
+b01 &
+b010 (
+b0101 )
+b010 *
+b01 +
+b010 -
+#60000000
+b10 !
+b0110 #
+b011 $
+b011 %
+b10 &
+b011 (
+b0110 )
+b011 *
+b10 +
+b011 -
+#70000000
+b11 !
+b0111 #
+b100 $
+b100 %
+b11 &
+b100 (
+b0111 )
+b100 *
+b11 +
+b100 -
+#80000000
+b00 !
+b10 "
+b1000 #
+b010 $
+b010 %
+b00 &
+b10 '
+b010 (
+b1000 )
+b010 *
+b00 +
+b10 ,
+b010 -
+#90000000
+b01 !
+b1001 #
+b011 $
+b011 %
+b01 &
+b011 (
+b1001 )
+b011 *
+b01 +
+b011 -
+#100000000
+b10 !
+b1010 #
+b100 $
+b100 %
+b10 &
+b100 (
+b1010 )
+b100 *
+b10 +
+b100 -
+#110000000
+b11 !
+b1011 #
+b101 $
+b101 %
+b11 &
+b101 (
+b1011 )
+b101 *
+b11 +
+b101 -
+#120000000
+b00 !
+b11 "
+b1100 #
+b011 $
+b011 %
+b00 &
+b11 '
+b011 (
+b1100 )
+b011 *
+b00 +
+b11 ,
+b011 -
+#130000000
+b01 !
+b1101 #
+b100 $
+b100 %
+b01 &
+b100 (
+b1101 )
+b100 *
+b01 +
+b100 -
+#140000000
+b10 !
+b1110 #
+b101 $
+b101 %
+b10 &
+b101 (
+b1110 )
+b101 *
+b10 +
+b101 -
+#150000000
+b11 !
+b1111 #
+b110 $
+b110 %
+b11 &
+b110 (
+b1111 )
+b110 *
+b11 +
+b110 -
+#160000000

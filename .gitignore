@@ -1,0 +1,13 @@
+# File: .gitignore
+# Author: Keny Beauzile | SWE-350
+# Purpose: Keep generated executables, dependencies and IDE-local data out of Git.
+/build/
+/build-debug/
+/build-arm/
+/build-sanitize/
+/build-hdl/
+/.settings/
+*.o
+*.d
+*.log
+.DS_Store

@@ -1,0 +1,28 @@
+RELEASE 2 HOST VALIDATION
+Simple Binary Addition Calculator | Version 2.0.0
+Execution date: November 22, 2026
+
+Environment: macOS27.2.1 arm64; Apple clang21.0.0.
+
+Actual commands and results:
+  make all test
+    12core scenarios /399checks passed
+    8provider scenarios /192checks passed
+    100command-line checks passed
+  make debug
+  make BUILD_DIR=build-debug test
+    Same691checks passed in debug configuration.
+  make sanitize
+    Same691checks passed with AddressSanitizer+UndefinedBehaviorSanitizer;
+    no sanitizer diagnostics.
+
+The native Linux conditional branch of io.c also passed a Mac compiler
+syntax-only check. This does not establish ARM/Linux build or runtime behavior.
+The captured command output is in C_RELEASE_VALIDATION.txt,
+C_DEBUG_VALIDATION.txt, C_SANITIZER_VALIDATION.txt, and C_LINUX_SYNTAX_CHECK.txt.
+
+These are host results. No physical board, ARM/Eclipse execution, Linux MMIO,
+bridge/image/pin-mux setup, button polarity, measured200ms response, FPGA
+programming, or real HPS-to-custom-adder communication was executed.
+
+Standalone HDL execution is recorded separately in HDL_VALIDATION.txt.
