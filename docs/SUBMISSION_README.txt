@@ -8,8 +8,7 @@ Private repository:
 https://github.com/Keny-B/SWE350-Binary-Addition-Calculator
 Clone URL:
 https://github.com/Keny-B/SWE350-Binary-Addition-Calculator.git
-Screencast: Not yet recorded. Physical board demonstration remains pending.
-Instructor access to the private repository must be enabled before review.
+Screencast:
 
 DELIVERABLES
 1. Keny_Beauzile_SWE350_Milestone3_Technical_Design.docx
@@ -38,14 +37,3 @@ Extract the code ZIP and enter Simple_Binary_Addition_Calculator_Release2:
 With GHDL installed:
   make hdl-test
 
-TARGET ACCEPTANCE
-The DE10-Standard has not executed this release. ARM/Linux build, image/bridge
-configuration, GPIO polarity, physical I/O, measured response, Eclipse execution,
-FPGA programming, and real custom PIO exchange remain Not run. The supplied
-Word test plan gives the procedures and expected results. Board execution must
-follow the verified map/setup instructions in the source README.
-
-RECORDING
-docs/SCREENCAST_GUIDE.md provides the all-code walkthrough and required board
-demo sequence. Record the physical controls and add the actual screencast URL
-above. Host simulation and standalone HDL evidence do not replace that demo.

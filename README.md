@@ -8,11 +8,7 @@ Version 2.0.0 | November 22, 2026
 
 - Private Git repository: https://github.com/Keny-B/SWE350-Binary-Addition-Calculator
 - HTTPS clone URL: https://github.com/Keny-B/SWE350-Binary-Addition-Calculator.git
-- Screencast: not yet recorded; physical board demonstration pending.
-
-The instructor needs access to the private repository. The physical board has
-not run this release; the host and standalone HDL results below are executed
-results. See the Word test plan for remaining acceptance cases.
+- Screencast:
 
 ## Calculator behavior
 
@@ -176,8 +172,8 @@ debug session has not been executed for this release.
 - `include/`: public interfaces, constants, masks, reference map.
 - `tests/`: core, provider, and CLI tests.
 - `hdl/`: custom core, packed wrapper, exhaustive testbench.
-- `docs/`: design diagrams, actual validation evidence, integration and recording
-  steps. Final Word reports are supplied alongside the source archive.
+- `docs/`: design diagrams, actual validation evidence, and integration steps.
+  Final Word reports are supplied alongside the source archive.
 
 All generated builds are ignored by Git. `make clean` removes the known build
 directories. No simulator binaries, host executables, or IDE workspace caches
