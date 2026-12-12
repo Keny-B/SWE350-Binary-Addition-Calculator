@@ -1,10 +1,16 @@
+Keny Beauzile, SWE-350, Release 3.0.0, December 12, 2026
 $ make sanitize
-/Library/Developer/CommandLineTools/usr/bin/make BUILD_DIR=build-sanitize CFLAGS='-std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined' test
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined  tests/test_calculator.c src/calculator.c src/adder.c src/adder_stub.c  -o build-sanitize/test_calculator
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined  tests/test_providers.c src/calculator.c src/adder.c src/adder_stub.c src/fpga_adder.c src/io.c  -o build-sanitize/test_providers
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -MMD -MP -c src/main.c -o build-sanitize/main.o
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -MMD -MP -c src/calculator.c -o build-sanitize/calculator.o
-cc -std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined  build-sanitize/main.o build-sanitize/calculator.o build-sanitize/adder.o build-sanitize/adder_stub.o build-sanitize/fpga_adder.o build-sanitize/io.o  -o build-sanitize/binary_calculator
+/Library/Developer/CommandLineTools/usr/bin/make BUILD_DIR=build-sanitize CFLAGS='-std=c99 -O1 -g -Wall -Wextra -pedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined' test
+mkdir -p build-sanitize
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O1 -g -Wall -Wextra -pedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined  tests/test_calculator.c src/calculator.c src/adder.c src/adder_stub.c  -o build-sanitize/test_calculator
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O1 -g -Wall -Wextra -pedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined  tests/test_providers.c src/calculator.c src/adder.c src/adder_stub.c src/fpga_adder.c src/io.c  -o build-sanitize/test_providers
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O1 -g -Wall -Wextra -pedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -MMD -MP -c src/main.c -o build-sanitize/main.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O1 -g -Wall -Wextra -pedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -MMD -MP -c src/calculator.c -o build-sanitize/calculator.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O1 -g -Wall -Wextra -pedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -MMD -MP -c src/adder.c -o build-sanitize/adder.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O1 -g -Wall -Wextra -pedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -MMD -MP -c src/adder_stub.c -o build-sanitize/adder_stub.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O1 -g -Wall -Wextra -pedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -MMD -MP -c src/fpga_adder.c -o build-sanitize/fpga_adder.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O1 -g -Wall -Wextra -pedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined -MMD -MP -c src/io.c -o build-sanitize/io.o
+cc -std=c99 -O1 -g -Wall -Wextra -pedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined  build-sanitize/main.o build-sanitize/calculator.o build-sanitize/adder.o build-sanitize/adder_stub.o build-sanitize/fpga_adder.o build-sanitize/io.o  -o build-sanitize/binary_calculator
 ./build-sanitize/test_calculator
 PASS all 16 adder stub pairs
 PASS invalid adder arguments
@@ -28,8 +34,7 @@ PASS invalid results and oracle mismatch
 PASS provider arguments and software oracle
 PASS calculator failure transaction and clear
 PASS custom PIO rejects non-board contexts
-PASS: 8 provider scenarios, 192 checks (mocked I/O only)
+PASS: 8 provider scenarios, 213 checks (mocked I/O only)
 sh tests/test_cli.sh ./build-sanitize/binary_calculator
-PASS: CLI integration, 16 operand pairs, 100 checks (simulation only)
-
+PASS: CLI integration, 16 operand pairs, 117 checks (simulation only)
 Exit code: 0

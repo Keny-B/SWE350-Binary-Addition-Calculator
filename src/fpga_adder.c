@@ -16,12 +16,24 @@
  */
 static bool offset_valid(uint32_t offset, size_t window_size)
 {
-    // Each reference PIO reserves four 32-bit registers, not just its data word.
-    bool reserved = offset < HW_LED_OFFSET + 16U ||
-                    (offset >= HW_SWITCH_OFFSET && offset < HW_SWITCH_OFFSET + 16U);
-    return window_size >= sizeof(uint32_t) &&
-           offset % sizeof(uint32_t) == 0U &&
-           (size_t)offset <= window_size - sizeof(uint32_t) && !reserved;
+    // The two 8-byte PS/2 ports together occupy one slot. A word in the
+    // middle of a PIO can be its direction or interrupt register, not data.
+    if (window_size < HW_PIO_SPAN || offset % HW_PIO_SPAN != 0U ||
+        (size_t)offset > window_size - HW_PIO_SPAN) {
+        return false;
+    }
+    switch (offset) {
+    case HW_LED_OFFSET:
+    case HW_HEX_LO_OFFSET:
+    case HW_HEX_HI_OFFSET:
+    case HW_SWITCH_OFFSET:
+    case HW_KEYS_OFFSET:
+    case HW_JP1_OFFSET:
+    case HW_PS2_PAIR_OFFSET:
+        return false;
+    default:
+        return true;
+    }
 }
 /*
  * Function: fpga_adder_config_valid
@@ -29,7 +41,7 @@ static bool offset_valid(uint32_t offset, size_t window_size)
  */
 bool fpga_adder_config_valid(const FpgaAdderConfig *config)
 {
-    // Demand an affirmative map check and two distinct word-aligned registers.
+    // Demand an affirmative map check and two distinct 16-byte PIO bases.
     return config != NULL && config->generated_map_confirmed &&
            config->window_size <= HW_REGISTER_WINDOW &&
            offset_valid(config->operand_offset, config->window_size) &&
@@ -63,7 +75,8 @@ bool fpga_adder_compute(void *context, uint8_t a, uint8_t b, uint8_t *sum)
     FpgaAdder *adder = context;
     uint32_t result;
     if (adder == NULL || !fpga_adder_config_valid(&adder->config) ||
-        adder->read32 == NULL || adder->write32 == NULL || sum == NULL ||
+        adder->read32 == NULL || adder->write32 == NULL ||
+        adder->context == NULL || sum == NULL ||
         a > APP_OPERAND_MASK || b > APP_OPERAND_MASK) {
         errno = EINVAL;
         return false;
@@ -75,7 +88,7 @@ bool fpga_adder_compute(void *context, uint8_t a, uint8_t b, uint8_t *sum)
         errno = EIO;
         return false;
     }
-    if (result > 6U) {
+    if (result > APP_MAX_SUM) {
         errno = EIO;
         return false;
     }

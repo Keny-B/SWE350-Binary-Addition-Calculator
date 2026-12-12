@@ -34,8 +34,7 @@ bool calculator_init_with_provider(CalculatorState *state,
         return false;
     }
     selected = *provider;
-    *state = (CalculatorState){0};
-    state->provider = selected;
+    *state = (CalculatorState){0U, 0U, false, false, selected};
     return true;
 }
 /*
@@ -50,7 +49,7 @@ bool calculator_step(CalculatorState *state, uint16_t raw_switches,
 {
     uint8_t raw;
     CalculatorState candidate;
-    CalculatorOutput next = {0};
+    CalculatorOutput next = {0U, 0U, 0U, 0U, false, false};
     // Validate pointers before changing any persistent or caller-owned data.
     if (state == NULL || output == NULL) {
         return false;
@@ -70,7 +69,7 @@ bool calculator_step(CalculatorState *state, uint16_t raw_switches,
     if (candidate.stable_valid) {
         next.a = candidate.stable_raw & APP_OPERAND_MASK;
         next.b = (uint8_t)((candidate.stable_raw >> 2U) & APP_OPERAND_MASK);
-        // Release 2 injects the provider and validates its response before commit.
+        // Release 3 injects the provider and validates its response before commit.
         if (!adder_calculate(&candidate.provider, next.a, next.b, &next.sum)) {
             return false;
         }

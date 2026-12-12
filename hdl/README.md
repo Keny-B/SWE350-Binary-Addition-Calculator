@@ -1,6 +1,6 @@
 # Standalone FPGA addition circuit
 
-Release 2 adds the standalone custom VHDL adder scheduled in the project proposal.
+Release 3 retains the standalone custom VHDL adder scheduled in the project proposal.
 `binary_adder.vhd` adds unsigned operands A and B, each in the range 0 through 3.
 The three-bit result ranges from 0 through 6. Both operands are resized to three
 bits before addition, preserving the carry for 3 + 3 = binary 110.
@@ -46,7 +46,7 @@ checks both the core and the packed wrapper. Two additional assertions explicitl
 check the maximum-input result 110. A passing run therefore executes 34 assertions.
 The testbench reports each vector and exits automatically on success.
 
-The recorded Release 2 run passed all 16 pairs and 34 assertions under GHDL
+The recorded Release 3 rerun passed all 16 pairs and 34 assertions under GHDL
 6.0.0. See `docs/HDL_VALIDATION.txt` for the captured output, tool identity,
 and host linker warnings, and `docs/HDL_WAVEFORM.vcd` for the simulated signals.
 

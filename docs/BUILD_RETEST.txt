@@ -1,0 +1,20 @@
+SWE-350, Milestone 4, December 12, 2026
+
+GCC 4.6.3 rejected the original shorthand initializers under -Werror.
+The corrected sources use complete initializers and zero the Options structure
+before parsing. The strict warning flags remain enabled. ARM_VALIDATION.txt
+records the successful rebuild and all 729 checks on the ARM target.
+
+Earlier failed ARM build excerpt
+
+mkdir -p build
+gcc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O2 -g -Wall -Wextra -pedantic -Werror -MMD -MP -c src/main.c -o build/main.o
+src/main.c: In function 'main':
+src/main.c:312:5: error: missing initializer [-Werror=missing-field-initializers]
+src/main.c:312:5: error: (near initialization for 'options.clear_pressed') [-Werror=missing-field-initializers]
+src/main.c:313:5: error: missing initializer [-Werror=missing-field-initializers]
+src/main.c:313:5: error: (near initialization for 'io.context') [-Werror=missing-field-initializers]
+src/main.c:317:5: error: missing initializer [-Werror=missing-field-initializers]
+src/main.c:317:5: error: (near initialization for 'previous.b') [-Werror=missing-field-initializers]
+cc1: all warnings being treated as errors
+make: *** [build/main.o] Error 1

@@ -3,7 +3,7 @@
  * Author: Keny Beauzile | SWE-350 | Instructor: Bill Hughes
  * Purpose: Command-line setup, timed polling, terminal diagnostics and cleanup.
  * References: calculator.h; io.h; POSIX sigaction(2), nanosleep(2), strtoul(3).
- * Release 2 defaults to FPGA_ADDER_STUB; optional PIO requires explicit maps.
+ * Release 3 defaults to FPGA_ADDER_STUB; optional PIO requires explicit maps.
  */
 #include "app_config.h"
 #include "calculator.h"
@@ -13,6 +13,7 @@
 #include "hardware_map.h"
 #include <errno.h>
 #include <signal.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,6 +24,8 @@ typedef struct {
     bool board;
     bool clear_pressed;
     bool simulation_argument;
+    bool a_set;
+    bool b_set;
     bool iterations_set;
     bool fpga_provider;
     bool provider_set;
@@ -39,7 +42,7 @@ typedef struct {
 static volatile sig_atomic_t stop_requested = 0;
 /*
  * Function: request_stop
- * Input: SIGINT/SIGTERM number. Output: signal-safe stop flag only.
+ * Input: interrupt, termination, hangup or broken-pipe signal. Output: signal-safe stop flag only.
  * The polling loop performs all I/O cleanup outside the signal handler.
  */
 static void request_stop(int signal_number)
@@ -66,7 +69,9 @@ static void print_usage(const char *program)
     puts("--verify-sum checks any provider against a software arithmetic oracle.");
     puts("Optional --provider fpga requires --board, --confirm-adder-map,");
     puts("--operand-offset N and --result-offset N from the generated PIO map.");
-    puts("Offsets accept decimal or 0x hexadecimal; there are no default offsets.");
+    puts("Use distinct 16-byte PIO bases outside all reference devices.");
+    puts("Offsets accept decimal or 0x hexadecimal. No offsets are assumed.");
+    puts("Specify each operand and iteration count at most once.");
     puts("Map confirmations assert external checks; they do not configure hardware.");
     puts("--check-config validates option syntax/local bounds and exits without I/O.");
     puts("--version prints the release; --help prints this message.");
@@ -118,9 +123,15 @@ static bool parse_offset(const char *text, uint32_t *offset)
     // Decimal remains decimal even if the first digit is zero.
     errno = 0;
     value = strtoul(text, &end, base);
-    if (errno == ERANGE || end == text || *end != '\0' || value > UINT32_MAX) {
+    if (errno == ERANGE || end == text || *end != '\0') {
         return false;
     }
+#if ULONG_MAX > UINT32_MAX
+    // On 32-bit ARM, strtoul already reports overflow via ERANGE.
+    if (value > UINT32_MAX) {
+        return false;
+    }
+#endif
     *offset = (uint32_t)value;
     return true;
 }
@@ -191,15 +202,24 @@ static int parse_options(int argc, char **argv, Options *options)
                    strcmp(argument, "--b") == 0 ||
                    strcmp(argument, "--iterations") == 0) {
             bool operand = strcmp(argument, "--iterations") != 0;
-            unsigned long maximum = operand ? 3UL : 1000000000UL;
+            unsigned long maximum = operand ? APP_OPERAND_MASK : APP_MAX_ITERATIONS;
+            // A repeated value previously overwrote an earlier command silently.
+            if ((strcmp(argument, "--a") == 0 && options->a_set) ||
+                (strcmp(argument, "--b") == 0 && options->b_set) ||
+                (!operand && options->iterations_set)) {
+                fprintf(stderr, "Duplicate option: %s. Supply it once.\n", argument);
+                return -1;
+            }
             if (++index >= argc || !parse_number(argv[index], maximum, &value)) {
                 fprintf(stderr, "Invalid or missing value for %s.\n", argument);
                 return -1;
             }
             if (strcmp(argument, "--a") == 0) {
+                options->a_set = true;
                 options->a = (uint8_t)value;
                 options->simulation_argument = true;
             } else if (strcmp(argument, "--b") == 0) {
+                options->b_set = true;
                 options->b = (uint8_t)value;
                 options->simulation_argument = true;
             } else {
@@ -229,7 +249,7 @@ static int parse_options(int argc, char **argv, Options *options)
         if (!options->board || !options->operand_offset_set ||
             !options->result_offset_set || !fpga_adder_config_valid(&options->adder_config)) {
             fputs("FPGA provider requires board mode and a confirmed, aligned, distinct "
-                  "generated PIO map within the window, outside LED/switch blocks.\n", stderr);
+                  "16-byte PIO slots within the window, outside reference devices.\n", stderr);
             return -1;
         }
     } else if (options->operand_offset_set || options->result_offset_set ||
@@ -289,17 +309,21 @@ static void print_sample(unsigned long sample, uint16_t switches,
  */
 int main(int argc, char **argv)
 {
-    Options options = {0};
-    Io io = {0};
+    Options options;
+    Io io = {IO_SIMULATION, NULL};
     CalculatorState state;
     FpgaAdder fpga_adder;
     AdderProvider provider;
-    CalculatorOutput previous = {0};
+    CalculatorOutput previous = {0U, 0U, 0U, 0U, false, false};
+    uint16_t previous_switches = 0U;
     struct sigaction action;
     unsigned long sample = 0UL;
-    int parse_status = parse_options(argc, argv, &options);
+    int parse_status;
     int status = EXIT_SUCCESS;
     bool previous_valid = false;
+    // Zero all numeric fields before parsing, including the nested PIO map.
+    memset(&options, 0, sizeof(options));
+    parse_status = parse_options(argc, argv, &options);
     if (parse_status != 0) {
         return parse_status > 0 ? EXIT_SUCCESS : EXIT_FAILURE;
     }
@@ -321,7 +345,9 @@ int main(int argc, char **argv)
     action.sa_handler = request_stop;
     if (sigemptyset(&action.sa_mask) != 0 ||
         sigaction(SIGINT, &action, NULL) != 0 ||
-        sigaction(SIGTERM, &action, NULL) != 0) {
+        sigaction(SIGTERM, &action, NULL) != 0 ||
+        sigaction(SIGHUP, &action, NULL) != 0 ||
+        sigaction(SIGPIPE, &action, NULL) != 0) {
         perror("Cannot install signal handlers");
         return EXIT_FAILURE;
     }
@@ -383,12 +409,14 @@ int main(int argc, char **argv)
             break;
         }
         ++sample;
-        if (!options.board || !previous_valid ||
+        // Include raw changes so the unused-switch test is visible over SSH.
+        if (!options.board || !previous_valid || previous_switches != switches ||
             previous.a != output.a || previous.b != output.b ||
             previous.leds != output.leds || previous.cleared != output.cleared ||
             previous.stable != output.stable) {
             print_sample(sample, switches, &output);
         }
+        previous_switches = switches;
         previous = output;
         previous_valid = true;
         if ((options.iterations == 0UL || sample < options.iterations) &&

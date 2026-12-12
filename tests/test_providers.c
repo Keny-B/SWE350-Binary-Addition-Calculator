@@ -1,7 +1,7 @@
 /*
  * File: test_providers.c
  * Author: Keny Beauzile | SWE-350 | Instructor: Bill Hughes
- * Purpose: Independent Release 2 provider, protocol, failure and config checks.
+ * Purpose: Independent Release 3 provider, protocol, failure and config checks.
  * References: adder.h; fpga_adder.h; calculator.h; io.h.
  * Limit: All PIO accesses here use a fake register bank, never physical hardware.
  */
@@ -70,7 +70,7 @@ static bool fake_read(void *context, uint32_t offset, uint32_t *value)
 static FpgaAdderConfig fake_config(void)
 {
     // No default custom address is defined by production configuration.
-    FpgaAdderConfig config = {0x100U, 0x110U, HW_REGISTER_WINDOW, true};
+    FpgaAdderConfig config = {0x200U, 0x210U, HW_REGISTER_WINDOW, true};
     return config;
 }
 /*
@@ -83,7 +83,7 @@ static void test_all_pio_pairs(void)
         2U, 3U, 4U, 5U, 3U, 4U, 5U, 6U
     };
     FpgaAdderConfig config = fake_config();
-    FakePio pio = {0};
+    FakePio pio = {0U, 0U, 0U, 0U, 0U, 0U, false, false};
     FpgaAdder adder;
     AdderProvider provider = {fpga_adder_compute, &adder, true};
     unsigned packed;
@@ -105,7 +105,9 @@ static void test_all_pio_pairs(void)
 static void test_map_validation(void)
 {
     static const uint32_t bad_offsets[] = {0U, 4U, 12U, 0x40U, 0x44U,
-                                          0x4cU, 0x101U, 4096U, UINT32_MAX};
+                                          0x4cU, 0x101U, 4096U, UINT32_MAX,
+                                          0x20U, 0x30U, 0x50U, 0x60U, 0x100U,
+                                          0x108U, 0x204U, 0x208U, 0x20cU, 4092U};
     FpgaAdderConfig config = fake_config();
     size_t index;
     CHECK(fpga_adder_config_valid(&config));
@@ -129,7 +131,10 @@ static void test_map_validation(void)
     config.window_size = 4097U;
     CHECK(!fpga_adder_config_valid(&config));
     config = fake_config();
-    config.result_offset = 4092U;
+    config.result_offset = HW_REGISTER_WINDOW - HW_PIO_SPAN;
+    config.window_size = HW_REGISTER_WINDOW - 1U;
+    CHECK(!fpga_adder_config_valid(&config));
+    config.window_size = HW_REGISTER_WINDOW;
     CHECK(fpga_adder_config_valid(&config));
 }
 /*
@@ -138,11 +143,11 @@ static void test_map_validation(void)
 static void test_binding_arguments(void)
 {
     FpgaAdderConfig config = fake_config();
-    FakePio pio = {0};
+    FakePio pio = {0U, 0U, 0U, 0U, 0U, 0U, false, false};
     FpgaAdder adder;
     FpgaAdder before;
     CHECK(fpga_adder_init(&adder, &config, fake_read, fake_write, &pio));
-    before = adder;
+    memcpy(&before, &adder, sizeof(before));
     CHECK(!fpga_adder_init(NULL, &config, fake_read, fake_write, &pio));
     CHECK(!fpga_adder_init(&adder, NULL, fake_read, fake_write, &pio));
     CHECK(!fpga_adder_init(&adder, &config, NULL, fake_write, &pio));
@@ -157,18 +162,18 @@ static void test_binding_arguments(void)
 static void test_transport_failures(void)
 {
     FpgaAdderConfig config = fake_config();
-    FakePio pio = {0};
+    FakePio pio = {0U, 0U, 0U, 0U, 0U, 0U, false, false};
     FpgaAdder adder;
     uint8_t sum = 0xa5U;
     CHECK(fpga_adder_init(&adder, &config, fake_read, fake_write, &pio));
     pio.fail_write = true;
     CHECK(!fpga_adder_compute(&adder, 1U, 2U, &sum));
     CHECK(sum == 0xa5U && pio.reads == 0U && pio.writes == 1U);
-    pio = (FakePio){0};
+    pio = (FakePio){0U, 0U, 0U, 0U, 0U, 0U, false, false};
     pio.fail_read = true;
     CHECK(!fpga_adder_compute(&adder, 1U, 2U, &sum));
     CHECK(sum == 0xa5U && pio.reads == 1U && pio.writes == 1U);
-    pio = (FakePio){0};
+    pio = (FakePio){0U, 0U, 0U, 0U, 0U, 0U, false, false};
     CHECK(!fpga_adder_compute(NULL, 1U, 2U, &sum));
     CHECK(!fpga_adder_compute(&adder, 4U, 0U, &sum));
     CHECK(!fpga_adder_compute(&adder, 0U, 4U, &sum));
@@ -182,7 +187,7 @@ static void test_response_validation(void)
 {
     static const uint32_t invalid[] = {7U, 8U, 0x105U, UINT32_MAX};
     FpgaAdderConfig config = fake_config();
-    FakePio pio = {0};
+    FakePio pio = {0U, 0U, 0U, 0U, 0U, 0U, false, false};
     FpgaAdder adder;
     AdderProvider provider = {fpga_adder_compute, &adder, true};
     uint8_t sum = 0xa5U;
@@ -206,7 +211,7 @@ static void test_response_validation(void)
 static void test_provider_arguments(void)
 {
     AdderProvider provider = adder_stub_provider(true);
-    AdderProvider invalid = {0};
+    AdderProvider invalid = {NULL, NULL, false};
     uint8_t sum = 0xa5U;
     CHECK(!adder_calculate(NULL, 0U, 0U, &sum));
     CHECK(!adder_calculate(&invalid, 0U, 0U, &sum));
@@ -223,29 +228,29 @@ static void test_provider_arguments(void)
 static void test_calculator_failure_transaction(void)
 {
     FpgaAdderConfig config = fake_config();
-    FakePio pio = {0};
+    FakePio pio = {0U, 0U, 0U, 0U, 0U, 0U, false, false};
     FpgaAdder adder;
     AdderProvider provider = {fpga_adder_compute, &adder, true};
     CalculatorState state;
     CalculatorState before;
-    CalculatorOutput output = {0};
+    CalculatorOutput output = {0U, 0U, 0U, 0U, false, false};
     CalculatorOutput previous;
     CHECK(fpga_adder_init(&adder, &config, fake_read, fake_write, &pio));
     CHECK(calculator_init_with_provider(&state, &provider));
     CHECK(calculator_step(&state, 14U, false, &output));
-    before = state;
-    previous = output;
+    memcpy(&before, &state, sizeof(before));
+    memcpy(&previous, &output, sizeof(previous));
     pio.fail_write = true;
     CHECK(!calculator_step(&state, 14U, false, &output));
     CHECK(memcmp(&before, &state, sizeof(state)) == 0);
     CHECK(memcmp(&previous, &output, sizeof(output)) == 0);
-    pio = (FakePio){0};
+    pio = (FakePio){0U, 0U, 0U, 0U, 0U, 0U, false, false};
     pio.response = 5U;
     CHECK(calculator_step(&state, 14U, false, &output));
     CHECK(output.a == 2U && output.b == 3U && output.leds == 5U);
     CHECK(calculator_step(&state, 14U, true, &output));
     CHECK(output.sum == 5U && output.leds == 0U && output.cleared);
-    before = state;
+    memcpy(&before, &state, sizeof(before));
     CHECK(!calculator_init_with_provider(&state, NULL));
     CHECK(memcmp(&before, &state, sizeof(state)) == 0);
     CHECK(calculator_init_with_provider(&state, &state.provider));
@@ -257,7 +262,7 @@ static void test_calculator_failure_transaction(void)
  */
 static void test_io_guards(void)
 {
-    Io io = {0};
+    Io io = {IO_SIMULATION, NULL};
     uint32_t value = 0xa5a5U;
     CHECK(!io_fpga_read32(NULL, 0x100U, &value));
     CHECK(!io_fpga_write32(&io, 0x100U, 0U));
@@ -278,7 +283,7 @@ static void run(const char *name, void (*test)(void))
     printf("PASS %s\n", name);
 }
 /*
- * Execute Release 2 tests. Mock protocol success is not physical-board proof.
+ * Execute Release 3 tests. Mock protocol success is not physical-board proof.
  */
 int main(void)
 {

@@ -1,3 +1,3 @@
-Mac compiler syntax-only check with Linux conditional branch enabled. NOT ARM or Linux-platform validation.
-
+Keny Beauzile, SWE-350, Release 3.0.0, December 12, 2026
+$ cc -std=c99 -D__linux__ -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -Iinclude -Wall -Wextra -pedantic -Werror -fsyntax-only src/*.c
 Exit code: 0

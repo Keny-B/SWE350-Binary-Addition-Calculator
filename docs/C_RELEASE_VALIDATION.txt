@@ -1,9 +1,32 @@
+Keny Beauzile, SWE-350, Release 3.0.0, December 12, 2026
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+Exit code: 0
+$ uname -m
+arm64
+Exit code: 0
+$ cc --version
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+Target: arm64-apple-darwin27.2.0
+Thread model: posix
+InstalledDir: /Library/Developer/CommandLineTools/usr/bin
+Exit code: 0
+$ make clean
+rm -rf build build-debug build-arm build-sanitize build-hdl
+Exit code: 0
 $ make all test
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O2 -g -Wall -Wextra -Wpedantic -Werror -MMD -MP -c src/main.c -o build/main.o
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O2 -g -Wall -Wextra -Wpedantic -Werror -MMD -MP -c src/calculator.c -o build/calculator.o
-cc -std=c11 -O2 -g -Wall -Wextra -Wpedantic -Werror  build/main.o build/calculator.o build/adder.o build/adder_stub.o build/fpga_adder.o build/io.o  -o build/binary_calculator
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O2 -g -Wall -Wextra -Wpedantic -Werror  tests/test_calculator.c src/calculator.c src/adder.c src/adder_stub.c  -o build/test_calculator
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O2 -g -Wall -Wextra -Wpedantic -Werror  tests/test_providers.c src/calculator.c src/adder.c src/adder_stub.c src/fpga_adder.c src/io.c  -o build/test_providers
+mkdir -p build
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O2 -g -Wall -Wextra -pedantic -Werror -MMD -MP -c src/main.c -o build/main.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O2 -g -Wall -Wextra -pedantic -Werror -MMD -MP -c src/calculator.c -o build/calculator.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O2 -g -Wall -Wextra -pedantic -Werror -MMD -MP -c src/adder.c -o build/adder.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O2 -g -Wall -Wextra -pedantic -Werror -MMD -MP -c src/adder_stub.c -o build/adder_stub.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O2 -g -Wall -Wextra -pedantic -Werror -MMD -MP -c src/fpga_adder.c -o build/fpga_adder.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O2 -g -Wall -Wextra -pedantic -Werror -MMD -MP -c src/io.c -o build/io.o
+cc -std=c99 -O2 -g -Wall -Wextra -pedantic -Werror  build/main.o build/calculator.o build/adder.o build/adder_stub.o build/fpga_adder.o build/io.o  -o build/binary_calculator
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O2 -g -Wall -Wextra -pedantic -Werror  tests/test_calculator.c src/calculator.c src/adder.c src/adder_stub.c  -o build/test_calculator
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O2 -g -Wall -Wextra -pedantic -Werror  tests/test_providers.c src/calculator.c src/adder.c src/adder_stub.c src/fpga_adder.c src/io.c  -o build/test_providers
 ./build/test_calculator
 PASS all 16 adder stub pairs
 PASS invalid adder arguments
@@ -27,8 +50,30 @@ PASS invalid results and oracle mismatch
 PASS provider arguments and software oracle
 PASS calculator failure transaction and clear
 PASS custom PIO rejects non-board contexts
-PASS: 8 provider scenarios, 192 checks (mocked I/O only)
+PASS: 8 provider scenarios, 213 checks (mocked I/O only)
 sh tests/test_cli.sh ./build/binary_calculator
-PASS: CLI integration, 16 operand pairs, 100 checks (simulation only)
-
+PASS: CLI integration, 16 operand pairs, 117 checks (simulation only)
+Exit code: 0
+$ ./build/binary_calculator --sim --a 2 --b 3 --verify-sum
+Simple Binary Addition Calculator 3.0.0 | mode=simulation
+Provider: FPGA_ADDER_STUB - fake future FPGA result calculated in C.
+Verification: software arithmetic oracle enabled.
+sample=1 switches=0x00E A=0 B=0 sum=0 leds=000 clear=0 stable=0
+sample=2 switches=0x00E A=2 B=3 sum=5 leds=101 clear=0 stable=1
+Stopped; LEDs cleared and I/O resources released.
+Exit code: 0
+$ ./build/binary_calculator --sim --a 3 --b 3 --verify-sum
+Simple Binary Addition Calculator 3.0.0 | mode=simulation
+Provider: FPGA_ADDER_STUB - fake future FPGA result calculated in C.
+Verification: software arithmetic oracle enabled.
+sample=1 switches=0x00F A=0 B=0 sum=0 leds=000 clear=0 stable=0
+sample=2 switches=0x00F A=3 B=3 sum=6 leds=110 clear=0 stable=1
+Stopped; LEDs cleared and I/O resources released.
+Exit code: 0
+$ ./build/binary_calculator --sim --a 3 --b 3 --clear
+Simple Binary Addition Calculator 3.0.0 | mode=simulation
+Provider: FPGA_ADDER_STUB - fake future FPGA result calculated in C.
+sample=1 switches=0x00F A=0 B=0 sum=0 leds=000 clear=1 stable=0
+sample=2 switches=0x00F A=3 B=3 sum=6 leds=000 clear=1 stable=1
+Stopped; LEDs cleared and I/O resources released.
 Exit code: 0

@@ -8,9 +8,10 @@ CC := $(CROSS_COMPILE)gcc
 else ifeq ($(origin CC),default)
 CC := cc
 endif
+# The course image has GCC 4.6.3. All sources fit ISO C99 plus POSIX.
 CPPFLAGS += -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64
-CFLAGS ?= -std=c11 -O2 -g
-CFLAGS += -Wall -Wextra -Wpedantic -Werror
+CFLAGS ?= -std=c99 -O2 -g
+CFLAGS += -Wall -Wextra -pedantic -Werror
 BUILD_DIR ?= $(if $(strip $(CROSS_COMPILE)),build-arm,build)
 TARGET := $(BUILD_DIR)/binary_calculator
 SOURCES := src/main.c src/calculator.c src/adder.c src/adder_stub.c src/fpga_adder.c src/io.c
@@ -44,9 +45,9 @@ sim: $(TARGET)
 board: $(TARGET)
 	@printf '%s\n' 'Built. After image/bridge/map checks on Linux HPS: sudo ./$(TARGET) --board --confirm-reference-map'
 debug:
-	$(MAKE) BUILD_DIR=build-debug CFLAGS='-std=c11 -O0 -g3 -Wall -Wextra -Wpedantic -Werror' all
+	$(MAKE) BUILD_DIR=build-debug CFLAGS='-std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror' test
 sanitize:
-	$(MAKE) BUILD_DIR=build-sanitize CFLAGS='-std=c11 -O1 -g -Wall -Wextra -Wpedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined' test
+	$(MAKE) BUILD_DIR=build-sanitize CFLAGS='-std=c99 -O1 -g -Wall -Wextra -pedantic -Werror -fno-omit-frame-pointer -fsanitize=address,undefined' test
 hdl-test:
 	@command -v "$(GHDL)" >/dev/null 2>&1 || { printf '%s\n' 'GHDL not found. Install a compatible simulator or set GHDL=/absolute/path/to/ghdl.' >&2; exit 1; }
 	mkdir -p $(HDL_BUILD_DIR)

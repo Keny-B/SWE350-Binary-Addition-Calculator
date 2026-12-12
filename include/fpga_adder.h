@@ -25,8 +25,8 @@ typedef struct {
     void *context;
 } FpgaAdder;
 /*
- * Accept distinct aligned registers within the map, outside the LED/switch
- * PIO register blocks. Confirmation means the caller checked the entire
+ * Accept distinct, complete 16-byte PIO slots outside the reference
+ * peripheral blocks in this window. Confirmation means the caller checked the entire
  * generated hardware map and loaded bitstream; it is not automatic detection.
  */
 bool fpga_adder_config_valid(const FpgaAdderConfig *config);

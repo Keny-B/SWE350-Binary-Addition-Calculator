@@ -3,7 +3,7 @@
 ## Current C stub
 
 fpga_adder_stub returns a fake FPGA result computed in C. It validates operands
-and the output pointer, returns A+B for the16legal pairs, and leaves caller output
+and the output pointer, returns A+B for the 16 legal pairs, and leaves caller output
 unchanged on failure. It is the default provider in simulation and board modes.
 
 ```text
@@ -15,11 +15,11 @@ STORE fake_sum; RETURN success
 ## Implemented transport awaiting physical integration
 
 fpga_adder_compute is a real write/read transport with injected callbacks. Host
-tests use mock callbacks. Board callbacks perform ordered32-bit accesses to
+tests use mock callbacks. Board callbacks perform ordered 32-bit accesses to
 explicitly configured PIO offsets in an already mapped reference-system window.
 
 ```text
-REQUIRE confirmed generated map and valid distinct aligned offsets
+REQUIRE confirmed generated map and distinct aligned 16-byte slots outside all reserved devices
 WRITE operand PIO = (B<<2)|A
 ORDER write before read
 READ full result PIO

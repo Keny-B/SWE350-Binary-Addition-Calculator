@@ -1,39 +1,40 @@
-SWE-350 MILESTONE 3 - EMBEDDED APPLICATION RELEASE 2
-Simple Binary Addition Calculator
-Keny Beauzile | Grand Canyon University | Instructor Bill Hughes
-November 22, 2026 | Application 2.0.0 | Document revision 2.0
+SWE-350    Milestone 4    Embedded Application Release 3
+Simple Binary Addition Calculator, version 3.0.0
+Keny Beauzile, Grand Canyon University
+Instructor Bill Hughes, December 12, 2026
 
-PROJECT LINKS
-Private repository:
-https://github.com/Keny-B/SWE350-Binary-Addition-Calculator
-Clone URL:
-https://github.com/Keny-B/SWE350-Binary-Addition-Calculator.git
-Screencast:
+Private Git repository and release branch
+https://github.com/Keny-B/SWE350-Binary-Addition-Calculator/tree/milestone-4-release-3
 
-DELIVERABLES
-1. Keny_Beauzile_SWE350_Milestone3_Technical_Design.docx
-2. Keny_Beauzile_SWE350_Milestone3_Test_Plan.docx
-3. Keny_Beauzile_SWE350_Milestone3_Code.zip
-4. This README.txt
+Screencast, captioned source walkthrough and DE10-Standard demonstration
+https://github.com/Keny-B/SWE350-Binary-Addition-Calculator/blob/milestone-4-release-3/docs/SWE350_Release3_Walkthrough.mp4
 
-RELEASE SCOPE
-The C application preserves switch decoding, stable sampling, held clear,
-three-bit LEDs, and controlled cleanup. Release 2 adds replaceable arithmetic
-providers, a configured PIO transport, result verification, and offline option
-checks. A custom VHDL adder and packed wrapper are included and simulated.
-The default arithmetic provider remains an explicitly labeled C stub.
+Sign in with an account that has access to the private repository.
+Select Download raw file on the MP4 page to play the video locally.
+The accompanying MP4 has the same content. The board demonstration
+replays USB console output recorded on the ARM processor.
 
-EXECUTED VERIFICATION
-Release, debug, and sanitizer C suites each passed 691 checks:
-399 core, 192 provider, and 100 command-line checks. No sanitizer diagnostics.
-GHDL simulation passed all 16 input pairs and 34 assertions, including 3+3=110.
-Actual logs and the HDL waveform are included in the source docs directory.
+0:00  Switches, build and fixes
+0:42  Reading controls, validating input and calculating the sum
+2:08  VHDL core, wrapper and simulation
+2:53  LED output, application loop and regression tests
+3:58  Board demonstration with all 16 operand pairs
+4:46  HPS user button and upper switches
+5:11  Shutdown and observations
 
-QUICK START
-Extract the code ZIP and enter Simple_Binary_Addition_Calculator_Release2:
-  make
-  make test
-  ./build/binary_calculator --sim --provider stub --verify-sum --a 2 --b 3 --iterations 2
-With GHDL installed:
-  make hdl-test
+Build the application
+Extract the source ZIP and open the directory that contains Makefile.
+Run make all test. For a simulated example, run
+./build/binary_calculator --sim --a 2 --b 3 --verify-sum
+The second sample should report sum=5 and leds=101.
 
+The source README.md covers Eclipse CDT, the native ARM build and
+board mode. The physical demonstration uses the course FPGA image
+for peripheral access and the C stub for arithmetic. The custom VHDL
+adder passed standalone simulation and awaits board integration.
+
+Evidence
+docs/ARM_VALIDATION.txt    Native compilation and 729 software checks
+docs/BOARD_IO.txt          Console samples and physical LED observations
+docs/BUILD_RETEST.txt      Compiler error and correction
+docs/HDL_VALIDATION.txt    16 VHDL pairs and 34 assertions

@@ -33,6 +33,7 @@ typedef struct {
     int fd;
     RegisterWindow fpga;
     RegisterWindow gpio;
+    bool key_was_output;
 } BoardContext;
 /*
  * Function: register_read
@@ -161,8 +162,11 @@ bool io_open_board(Io *io)
         }
         // Preserve all unrelated direction bits; HPS_KEY is GPIO1 bit25 input.
         direction = register_read(&board->gpio, HW_GPIO_DDR_OFFSET);
-        register_write(&board->gpio, HW_GPIO_DDR_OFFSET,
-                       direction & ~HW_HPS_KEY_MASK);
+        board->key_was_output = (direction & HW_HPS_KEY_MASK) != 0U;
+        if (board->key_was_output) {
+            register_write(&board->gpio, HW_GPIO_DDR_OFFSET,
+                           direction & ~HW_HPS_KEY_MASK);
+        }
         register_write(&board->fpga, HW_LED_OFFSET, 0U);
         io->kind = IO_BOARD;
         io->context = board;
@@ -253,7 +257,14 @@ void io_close(Io *io)
     }
 #ifdef __linux__
     else {
-        board_release(io->context);
+        BoardContext *board = io->context;
+        // Restore only the bit changed at open, preserving other GPIO users.
+        if (board->key_was_output) {
+            uint32_t direction = register_read(&board->gpio, HW_GPIO_DDR_OFFSET);
+            register_write(&board->gpio, HW_GPIO_DDR_OFFSET,
+                           direction | HW_HPS_KEY_MASK);
+        }
+        board_release(board);
     }
 #endif
     io->context = NULL;

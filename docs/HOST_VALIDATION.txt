@@ -1,28 +1,18 @@
-RELEASE 2 HOST VALIDATION
-Simple Binary Addition Calculator | Version 2.0.0
-Execution date: November 22, 2026
+SWE-350. Simple Binary Addition Calculator, version 3.0.0
+Keny Beauzile, December 12, 2026
 
-Environment: macOS27.2.1 arm64; Apple clang21.0.0.
+Mac arm64, macOS 27.2.1, Apple Clang 21.0.0
+make all test   399 calculator + 213 provider + 117 CLI = 729 passed
+make debug      729 passed
+make sanitize   729 passed, no sanitizer errors
+make hdl-test   16 pairs, 34 assertions, 160 ns of simulation time
 
-Actual commands and results:
-  make all test
-    12core scenarios /399checks passed
-    8provider scenarios /192checks passed
-    100command-line checks passed
-  make debug
-  make BUILD_DIR=build-debug test
-    Same691checks passed in debug configuration.
-  make sanitize
-    Same691checks passed with AddressSanitizer+UndefinedBehaviorSanitizer;
-    no sanitizer diagnostics.
+The three C builds exercise the same suite. The logs retain individual
+commands, return codes and any warnings. The GHDL linker printed macOS
+deployment target warnings. Elaboration and simulation both exited with 0.
 
-The native Linux conditional branch of io.c also passed a Mac compiler
-syntax-only check. This does not establish ARM/Linux build or runtime behavior.
-The captured command output is in C_RELEASE_VALIDATION.txt,
-C_DEBUG_VALIDATION.txt, C_SANITIZER_VALIDATION.txt, and C_LINUX_SYNTAX_CHECK.txt.
-
-These are host results. No physical board, ARM/Eclipse execution, Linux MMIO,
-bridge/image/pin-mux setup, button polarity, measured200ms response, FPGA
-programming, or real HPS-to-custom-adder communication was executed.
-
-Standalone HDL execution is recorded separately in HDL_VALIDATION.txt.
+ARMv7 Linux 3.18.0, GCC 4.6.3, GNU Make 3.81
+make CC=gcc all test   729 passed. All 21 tested build inputs matched the local
+source by SHA-256. The executable format is 32-bit ARM ELF. See ARM_VALIDATION.txt.
+These tests exercise logic, mock PIO and the command line.
+See BOARD_IO.txt for physical controls tested with the C stub.

@@ -19,4 +19,11 @@
 #define HW_GPIO_EXT_OFFSET UINT32_C(0x50)
 #define HW_HPS_KEY_MASK UINT32_C(0x02000000)
 #define HW_REGISTER_WINDOW 4096U
+// Section 7 of the DE10-Standard Computer manual. Each reserved slot is 16 B.
+#define HW_PIO_SPAN 16U
+#define HW_HEX_LO_OFFSET UINT32_C(0x20)
+#define HW_HEX_HI_OFFSET UINT32_C(0x30)
+#define HW_KEYS_OFFSET UINT32_C(0x50)
+#define HW_JP1_OFFSET UINT32_C(0x60)
+#define HW_PS2_PAIR_OFFSET UINT32_C(0x100)
 #endif

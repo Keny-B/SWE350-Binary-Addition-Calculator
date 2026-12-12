@@ -69,7 +69,7 @@ require_text 'A=0 B=0 sum=0 leds=000 clear=0 stable=1'
 "$binary" --help >"$test_dir/out" 2>&1
 require_text 'Usage:'
 "$binary" --version >"$test_dir/out" 2>&1
-require_text '2.0.0'
+require_text '3.0.0'
 
 # Exercise the new provider/oracle mode without physical I/O.
 "$binary" --sim --provider stub --verify-sum --a 3 --b 3 >"$test_dir/out" 2>&1
@@ -81,18 +81,21 @@ require_text 'No hardware accessed; actual image, map and bridges remain unverif
 
 # Synthetic offsets are mock configuration data, never recommendations for a board.
 "$binary" --board --confirm-reference-map --provider fpga --confirm-adder-map \
-    --operand-offset 0x100 --result-offset 272 --verify-sum --check-config \
+    --operand-offset 0x200 --result-offset 528 --verify-sum --check-config \
     >"$test_dir/out" 2>&1
 require_text 'Configuration syntax valid: mode=board provider=fpga verify=1'
-require_text 'operand=0x00000100 result=0x00000110'
+require_text 'operand=0x00000200 result=0x00000210'
 require_text 'No hardware accessed; actual image, map and bridges remain unverified.'
 "$binary" --board --confirm-reference-map --provider fpga --confirm-adder-map \
-    --operand-offset 0256 --result-offset 0XFFC --check-config >"$test_dir/out" 2>&1
-require_text 'operand=0x00000100 result=0x00000FFC'
+    --operand-offset 0512 --result-offset 0XFF0 --check-config >"$test_dir/out" 2>&1
+require_text 'operand=0x00000200 result=0x00000FF0'
 "$binary" --board --confirm-reference-map --check-config >"$test_dir/out" 2>&1
 require_text 'Configuration syntax valid: mode=board provider=stub verify=0'
 
 # Invalid input must fail before opening hardware or allocating an I/O context.
+expect_failure --a 2 --a 3
+expect_failure --b 2 --b 1
+expect_failure --iterations 1 --iterations 3
 expect_failure --a 4
 expect_failure --a -1
 expect_failure --b 2x
@@ -114,21 +117,50 @@ expect_failure --provider stub --provider stub
 expect_failure --provider fpga
 expect_failure --confirm-reference-map
 expect_failure --board
-expect_failure --operand-offset 256
+expect_failure --operand-offset 512
 expect_failure --confirm-adder-map
 expect_failure --board --confirm-reference-map --provider fpga
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 256
-expect_failure --board --confirm-reference-map --provider fpga --operand-offset 256 --result-offset 272
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 256 --result-offset 256
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 257 --result-offset 272
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 0 --result-offset 272
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 256 --result-offset 64
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 4096 --result-offset 272
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 0x --result-offset 272
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 0x+100 --result-offset 272
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 0x0x100 --result-offset 272
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset -1 --result-offset 272
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset ' 256' --result-offset 272
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 0x100000000 --result-offset 272
-expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 256 --operand-offset 260 --result-offset 272
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 512
+expect_failure --board --confirm-reference-map --provider fpga --operand-offset 512 --result-offset 528
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 512 --result-offset 512
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 513 --result-offset 528
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 0 --result-offset 528
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 512 --result-offset 64
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 4096 --result-offset 528
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 0x --result-offset 528
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 0x+100 --result-offset 528
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 0x0x100 --result-offset 528
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset -1 --result-offset 528
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset ' 512' --result-offset 528
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 0x100000000 --result-offset 528
+expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map --operand-offset 512 --operand-offset 260 --result-offset 528
+# Regression: word-aligned addresses can point inside another PIO or device.
+for bad in 0x20 0x30 0x50 0x60 0x100 0x108 0x204 0xFFC; do
+    expect_failure --board --confirm-reference-map --provider fpga --confirm-adder-map \
+        --operand-offset 0x200 --result-offset "$bad" --check-config
+done
+
+# Wait for the first flushed sample before signaling a live simulated process.
+for sig in INT TERM HUP; do
+    "$binary" --sim --iterations 150 >"$test_dir/out" 2>&1 &
+    pid=$!
+    tries=0
+    until grep -q 'sample=1 ' "$test_dir/out"; do
+        tries=$((tries+1))
+        if [ "$tries" -gt 100 ]; then
+            echo 'FAIL startup timeout' >&2
+            wait "$pid" || true
+            exit 1
+        fi
+        sleep 0.02
+    done
+    kill -"$sig" "$pid"
+    wait "$pid"
+    require_text 'Stopped; LEDs cleared and I/O resources released.'
+    if grep -q 'sample=150 ' "$test_dir/out"; then
+        echo "FAIL ignored $sig" >&2
+        exit 1
+    fi
+    checks=$((checks+1))
+done
 printf 'PASS: CLI integration, 16 operand pairs, %s checks (simulation only)\n' "$checks"

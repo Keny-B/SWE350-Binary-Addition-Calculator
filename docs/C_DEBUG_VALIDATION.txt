@@ -1,9 +1,16 @@
-$ make BUILD_DIR=build-debug CFLAGS=-std=c11 -O0 -g3 -Wall -Wextra -Wpedantic -Werror test
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O0 -g3 -Wall -Wextra -Wpedantic -Werror  tests/test_calculator.c src/calculator.c src/adder.c src/adder_stub.c  -o build-debug/test_calculator
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O0 -g3 -Wall -Wextra -Wpedantic -Werror  tests/test_providers.c src/calculator.c src/adder.c src/adder_stub.c src/fpga_adder.c src/io.c  -o build-debug/test_providers
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O0 -g3 -Wall -Wextra -Wpedantic -Werror -MMD -MP -c src/main.c -o build-debug/main.o
-cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c11 -O0 -g3 -Wall -Wextra -Wpedantic -Werror -MMD -MP -c src/calculator.c -o build-debug/calculator.o
-cc -std=c11 -O0 -g3 -Wall -Wextra -Wpedantic -Werror  build-debug/main.o build-debug/calculator.o build-debug/adder.o build-debug/adder_stub.o build-debug/fpga_adder.o build-debug/io.o  -o build-debug/binary_calculator
+Keny Beauzile, SWE-350, Release 3.0.0, December 12, 2026
+$ make debug
+/Library/Developer/CommandLineTools/usr/bin/make BUILD_DIR=build-debug CFLAGS='-std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror' test
+mkdir -p build-debug
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror  tests/test_calculator.c src/calculator.c src/adder.c src/adder_stub.c  -o build-debug/test_calculator
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror  tests/test_providers.c src/calculator.c src/adder.c src/adder_stub.c src/fpga_adder.c src/io.c  -o build-debug/test_providers
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror -MMD -MP -c src/main.c -o build-debug/main.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror -MMD -MP -c src/calculator.c -o build-debug/calculator.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror -MMD -MP -c src/adder.c -o build-debug/adder.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror -MMD -MP -c src/adder_stub.c -o build-debug/adder_stub.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror -MMD -MP -c src/fpga_adder.c -o build-debug/fpga_adder.o
+cc -Iinclude -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror -MMD -MP -c src/io.c -o build-debug/io.o
+cc -std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror  build-debug/main.o build-debug/calculator.o build-debug/adder.o build-debug/adder_stub.o build-debug/fpga_adder.o build-debug/io.o  -o build-debug/binary_calculator
 ./build-debug/test_calculator
 PASS all 16 adder stub pairs
 PASS invalid adder arguments
@@ -27,8 +34,7 @@ PASS invalid results and oracle mismatch
 PASS provider arguments and software oracle
 PASS calculator failure transaction and clear
 PASS custom PIO rejects non-board contexts
-PASS: 8 provider scenarios, 192 checks (mocked I/O only)
+PASS: 8 provider scenarios, 213 checks (mocked I/O only)
 sh tests/test_cli.sh ./build-debug/binary_calculator
-PASS: CLI integration, 16 operand pairs, 100 checks (simulation only)
-
+PASS: CLI integration, 16 operand pairs, 117 checks (simulation only)
 Exit code: 0

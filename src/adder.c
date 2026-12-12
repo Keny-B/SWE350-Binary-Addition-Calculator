@@ -48,7 +48,7 @@ bool adder_calculate(const AdderProvider *provider, uint8_t a, uint8_t b,
         errno = EIO;
         return false;
     }
-    if (result > 6U ||
+    if (result > APP_MAX_SUM ||
         (provider->verify_result && result != (uint8_t)(a + b))) {
         errno = EIO;
         return false;
