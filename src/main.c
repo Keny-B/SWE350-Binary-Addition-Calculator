@@ -3,7 +3,7 @@
  * Author: Keny Beauzile | SWE-350 | Instructor: Bill Hughes
  * Purpose: Command-line setup, timed polling, terminal diagnostics and cleanup.
  * References: calculator.h; io.h; POSIX sigaction(2), nanosleep(2), strtoul(3).
- * Release 3 defaults to FPGA_ADDER_STUB; optional PIO requires explicit maps.
+ * Release 4 defaults to FPGA_ADDER_STUB; optional PIO requires explicit maps.
  */
 #include "app_config.h"
 #include "calculator.h"
@@ -30,6 +30,7 @@ typedef struct {
     bool fpga_provider;
     bool provider_set;
     bool verify_sum;
+    bool explain;
     bool check_config;
     bool reference_map_confirmed;
     bool operand_offset_set;
@@ -59,13 +60,14 @@ static void print_usage(const char *program)
 {
     // Keep the simulation and physical-board prerequisites visible.
     printf("Usage: %s [--sim] [--a 0..3] [--b 0..3] [--clear] "
-           "[--iterations N]\n", program);
-    printf("       %s --board --confirm-reference-map [--iterations N]\n", program);
+           "[--iterations N] [--explain]\n", program);
+    printf("       %s --board --confirm-reference-map [--iterations N] [--explain]\n", program);
     puts("Default: simulation, A=0, B=0, clear released, two samples.");
     puts("Simulation N must be positive; board N=0 polls until Ctrl+C.");
     puts("--board requires Linux ARM HPS, the compatible configured FPGA image,");
     puts("enabled bridges, exclusive I/O ownership and /dev/mem permission.");
-    puts("Default --provider stub returns a fake future-FPGA result in C.");
+    puts("Default --provider stub adds in C using the ARM processor in board mode.");
+    puts("--explain shows the accepted equation and LED weights from left to right.");
     puts("--verify-sum checks any provider against a software arithmetic oracle.");
     puts("Optional --provider fpga requires --board, --confirm-adder-map,");
     puts("--operand-offset N and --result-offset N from the generated PIO map.");
@@ -171,6 +173,8 @@ static int parse_options(int argc, char **argv, Options *options)
             }
             options->provider_set = true;
             options->fpga_provider = strcmp(argv[index], "fpga") == 0;
+        } else if (strcmp(argument, "--explain") == 0) {
+            options->explain = true;
         } else if (strcmp(argument, "--verify-sum") == 0) {
             options->verify_sum = true;
         } else if (strcmp(argument, "--check-config") == 0) {
@@ -248,7 +252,7 @@ static int parse_options(int argc, char **argv, Options *options)
     if (options->fpga_provider) {
         if (!options->board || !options->operand_offset_set ||
             !options->result_offset_set || !fpga_adder_config_valid(&options->adder_config)) {
-            fputs("FPGA provider requires board mode and a confirmed, aligned, distinct "
+            fputs("FPGA provider requires board mode and confirmed, aligned, distinct "
                   "16-byte PIO slots within the window, outside reference devices.\n", stderr);
             return -1;
         }
@@ -299,6 +303,23 @@ static void print_sample(unsigned long sample, uint16_t switches,
            (unsigned int)((output->leds >> 1U) & 1U),
            (unsigned int)(output->leds & 1U),
            (unsigned int)output->cleared, (unsigned int)output->stable);
+    (void)fflush(stdout);
+}
+/*
+ * Function: print_explanation
+ * Input: accepted calculator output after a successful LED write.
+ * Output: the equation and the command sent to each of the three LEDs.
+ */
+static void print_explanation(const CalculatorOutput *output)
+{
+    // Clear blanks the LEDs but preserves the sum. Decode the LED command itself.
+    printf("%u + %u = %u | LEDs left to right: 4 %s, 2 %s, 1 %s%s\n",
+           (unsigned int)output->a, (unsigned int)output->b,
+           (unsigned int)output->sum,
+           (output->leds & APP_LED_FOUR) ? "ON" : "OFF",
+           (output->leds & APP_LED_TWO) ? "ON" : "OFF",
+           (output->leds & APP_LED_ONE) ? "ON" : "OFF",
+           output->cleared ? " | CLEAR held" : "");
     (void)fflush(stdout);
 }
 /*
@@ -355,7 +376,7 @@ int main(int argc, char **argv)
            options.board ? "board" : "simulation");
     puts(options.fpga_provider
          ? "Provider: FPGA_PIO - actual response requested from configured custom registers."
-         : "Provider: FPGA_ADDER_STUB - fake future FPGA result calculated in C.");
+         : "Provider: FPGA_ADDER_STUB - operands added in C.");
     if (options.verify_sum) {
         puts("Verification: software arithmetic oracle enabled.");
     }
@@ -387,7 +408,7 @@ int main(int argc, char **argv)
         perror("Cannot clear LEDs at startup");
         status = EXIT_FAILURE;
     }
-    // Each iteration is one sample; two matching samples are 20 ms apart.
+    // Sample twice to confirm a change. The nominal polling interval is 20 ms.
     while (status == EXIT_SUCCESS && !stop_requested &&
            (options.iterations == 0UL || sample < options.iterations)) {
         uint16_t switches;
@@ -409,12 +430,20 @@ int main(int argc, char **argv)
             break;
         }
         ++sample;
-        // Include raw changes so the unused-switch test is visible over SSH.
+        // Preserve the raw samples for diagnostics, including the first candidate.
         if (!options.board || !previous_valid || previous_switches != switches ||
             previous.a != output.a || previous.b != output.b ||
             previous.leds != output.leds || previous.cleared != output.cleared ||
             previous.stable != output.stable) {
             print_sample(sample, switches, &output);
+            // Keep the existing log format. Explain only newly accepted states
+            // on the board, even when the first raw change retains the old sum.
+            if (options.explain && output.stable &&
+                (!options.board || !previous.stable || output.a != previous.a ||
+                 output.b != previous.b || output.leds != previous.leds ||
+                 output.cleared != previous.cleared)) {
+                print_explanation(&output);
+            }
         }
         previous_switches = switches;
         previous = output;

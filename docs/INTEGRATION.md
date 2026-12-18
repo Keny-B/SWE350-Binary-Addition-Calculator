@@ -1,7 +1,8 @@
-# Hardware integration procedure
+# Future custom FPGA arithmetic
 
-The Release 3 package retains the Release 2 arithmetic core. The HDL is a standalone arithmetic design. It is not a complete board
-system and cannot be programmed onto the DE10-Standard by itself.
+The December 16 milestone update defers programming the custom circuit.
+Release 4 runs the arithmetic in C and uses the standard FPGA image for panel I/O.
+The standalone VHDL core and wrapper require a complete board design before deployment.
 
 1. Start with the course's compatible DE10-Standard Computer project. Confirm its
    device/tool version, boot image, switch/LED PIOs, and HPS bridge setup.

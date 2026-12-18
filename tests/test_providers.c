@@ -1,7 +1,7 @@
 /*
  * File: test_providers.c
  * Author: Keny Beauzile | SWE-350 | Instructor: Bill Hughes
- * Purpose: Independent Release 3 provider, protocol, failure and config checks.
+ * Purpose: Independent Release 4 provider, protocol, failure and config checks.
  * References: adder.h; fpga_adder.h; calculator.h; io.h.
  * Limit: All PIO accesses here use a fake register bank, never physical hardware.
  */
@@ -283,11 +283,11 @@ static void run(const char *name, void (*test)(void))
     printf("PASS %s\n", name);
 }
 /*
- * Execute Release 3 tests. Mock protocol success is not physical-board proof.
+ * Execute Release 4 tests. Mock protocol success is not physical-board proof.
  */
 int main(void)
 {
-    // Use separate output from the preserved Release 1 regression suite.
+    // Report provider tests separately from the calculator scenarios.
     run("all 16 mocked packed-PIO operand pairs", test_all_pio_pairs);
     run("generated map validation", test_map_validation);
     run("transport binding arguments", test_binding_arguments);

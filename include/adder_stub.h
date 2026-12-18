@@ -9,7 +9,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 /*
- * Return a fake future-circuit result for operands 0..3 through sum.
+ * Return a three-bit software result for operands 0..3 through sum.
  * Return false for invalid operands or NULL sum without changing *sum.
  */
 bool fpga_adder_stub(uint8_t a, uint8_t b, uint8_t *sum);

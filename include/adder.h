@@ -14,7 +14,7 @@ typedef struct {
     void *context;
     bool verify_result;
 } AdderProvider;
-/* Return the explicitly fake future-FPGA provider; no device access occurs. */
+/* Return the software adder provider; no device access occurs. */
 AdderProvider adder_stub_provider(bool verify_result);
 /*
  * Validate operands/provider, call it, and accept only results 0..6. Optional

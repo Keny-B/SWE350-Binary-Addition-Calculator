@@ -1,0 +1,100 @@
+Simple Binary Addition Calculator 4.0.0
+DE10-Standard board test   /   December 18, 2026   /   SWE-350
+
+Result
+------
+All 16 operand pairs passed on the physical board. The first 16 prompts
+covered every pair. The 17th returned to 3 + 3 to set up the button test.
+Five more matched states covered Clear, a change under Clear, release
+and both positions of SW4. The table lists all 22 matches in run order.
+
+Build and configuration
+-----------------------
+The board ran ARM Linux 3.18.0 (armv7l). The FPGA manager reported user
+mode, the lightweight bridge was enabled and the course image file matched
+its expected digest. The standard design provides switch and LED ports.
+The C program performed the addition. The separate VHDL design was
+tested in simulation only.
+
+All 21 build and test inputs passed sha256sum -c SOURCE_SHA256.txt.
+The following digests identify the manifest and the native executable.
+
+723cb0855f8b70cb8360845d8282c6bc84dbda71882cc478c9982f65de974922  SOURCE_SHA256.txt
+3fac83ed08b5c626a40a3b0b387f4660bdc2001612c08f1c06d6b359680ca109  build/binary_calculator
+
+$ make CC=gcc all test
+gcc (Ubuntu/Linaro 4.6.3-1ubuntu5) 4.6.3
+PASS: 13 scenarios, 469 checks (host logic only)
+PASS: 8 provider scenarios, 213 checks (mocked I/O only)
+PASS: CLI integration, 16 operand pairs, 214 checks (simulation only)
+PASS. Release 4.0.0 built on the board and passed 896 software checks.
+
+Physical I/O test
+-----------------
+$ ./build/binary_calculator --board --confirm-reference-map --provider stub --verify-sum --explain --iterations 90000
+Simple Binary Addition Calculator 4.0.0 | mode=board
+Provider: FPGA_ADDER_STUB - operands added in C.
+Verification: software arithmetic oracle enabled.
+
+Each sample number identifies the last reported reading before a match.
+SW9 is the leftmost bit. The LEDs read from LEDR2 to LEDR0 (4, 2, 1).
+The expected sum is (SW & 3) + ((SW >> 2) & 3). Holding Clear forces
+the LED command to 000 while the program keeps computing the sum.
+
+Step   Sample    SW9..SW0      Equation    Clear   LEDs   Action
+ 1      1768     0000000000    0 + 0 = 0     0       000    All switches down
+ 2     12094     0000000001    1 + 0 = 1     0       001
+ 3     12583     0000000011    3 + 0 = 3     0       011
+ 4     12736     0000000010    2 + 0 = 2     0       010
+ 5     12884     0000000110    2 + 1 = 3     0       011
+ 6     13012     0000000111    3 + 1 = 4     0       100
+ 7     13280     0000000101    1 + 1 = 2     0       010
+ 8     13409     0000000100    0 + 1 = 1     0       001
+ 9     13656     0000001100    0 + 3 = 3     0       011
+10     13786     0000001101    1 + 3 = 4     0       100
+11     14012     0000001001    1 + 2 = 3     0       011
+12     14129     0000001000    0 + 2 = 2     0       010
+13     14256     0000001010    2 + 2 = 4     0       100
+14     14371     0000001011    3 + 2 = 5     0       101
+15     14586     0000001111    3 + 3 = 6     0       110    Maximum
+16     14798     0000001110    2 + 3 = 5     0       101    Five
+17     14939     0000001111    3 + 3 = 6     0       110    Return to six
+18     15149     0000001111    3 + 3 = 6     1       000    Hold USER BUTTON
+19     15562     0000001110    2 + 3 = 5     1       000    Lower SW0 while held
+20     15694     0000001110    2 + 3 = 5     0       101    Release USER BUTTON
+21     16344     0000011110    2 + 3 = 5     0       101    Raise SW4
+22     16658     0000001110    2 + 3 = 5     0       101    Lower SW4
+
+How the program accepts a change
+--------------------------------
+At startup the program waits for a second reading. At sample 1732 the
+switches have moved to 0x00A while the accepted result is still five.
+Sample 1733 confirms four. In later transitions stable=1 means a prior
+result is available, even as the program checks a new candidate.
+
+sample=1 switches=0x00E A=0 B=0 sum=0 leds=000 clear=0 stable=0
+sample=2 switches=0x00E A=2 B=3 sum=5 leds=101 clear=0 stable=1
+sample=1732 switches=0x00A A=2 B=3 sum=5 leds=101 clear=0 stable=1
+sample=1733 switches=0x00A A=2 B=2 sum=4 leds=100 clear=0 stable=1
+sample=1743 switches=0x002 A=2 B=2 sum=4 leds=100 clear=0 stable=1
+sample=1744 switches=0x002 A=2 B=0 sum=2 leds=010 clear=0 stable=1
+sample=1767 switches=0x000 A=2 B=0 sum=2 leds=010 clear=0 stable=1
+sample=1768 switches=0x000 A=0 B=0 sum=0 leds=000 clear=0 stable=1
+
+Hold, release and the unused switch
+-----------------------------------
+sample=15149 switches=0x00F A=3 B=3 sum=6 leds=000 clear=1 stable=1
+sample=15561 switches=0x00E A=3 B=3 sum=6 leds=000 clear=1 stable=1
+sample=15562 switches=0x00E A=2 B=3 sum=5 leds=000 clear=1 stable=1
+sample=15694 switches=0x00E A=2 B=3 sum=5 leds=101 clear=0 stable=1
+sample=16344 switches=0x01E A=2 B=3 sum=5 leds=101 clear=0 stable=1
+sample=16658 switches=0x00E A=2 B=3 sum=5 leds=101 clear=0 stable=1
+
+The operator saw all three result LEDs remain dark while the button was
+held and saw ON, OFF, ON after release. The table records the program's
+LED commands. Sample numbers provide event order only. This test did
+not measure the 200 ms response target or verify the Eclipse interface.
+
+The calculator cleared the LEDs and released its I/O mappings on exit.
+The board stayed in Linux. The original serial log has been condensed
+to keep machine-specific console prompts out of the report.

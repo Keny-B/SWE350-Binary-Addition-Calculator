@@ -1,3 +1,6 @@
-Keny Beauzile, SWE-350, Release 3.0.0, December 12, 2026
+SWE-350 | Keny Beauzile | Simple Binary Addition Calculator 4.0.0
+2026-12-17 23:02:52 MST
+Mac host tests. No physical board I/O.
+
 $ cc -std=c99 -D__linux__ -D_POSIX_C_SOURCE=200809L -D_FILE_OFFSET_BITS=64 -Iinclude -Wall -Wextra -pedantic -Werror -fsyntax-only src/*.c
-Exit code: 0
+Exit code 0

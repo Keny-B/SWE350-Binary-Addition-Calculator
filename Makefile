@@ -23,7 +23,7 @@ PROVIDER_SOURCES := tests/test_providers.c src/calculator.c src/adder.c src/adde
 GHDL ?= ghdl
 HDL_BUILD_DIR ?= build-hdl
 HDL_SOURCES := hdl/binary_adder.vhd hdl/packed_adder.vhd hdl/tb_binary_adder.vhd
-.PHONY: all sim board test clean debug sanitize hdl-test
+.PHONY: all sim explain board test clean debug sanitize hdl-test
 all: $(TARGET)
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
@@ -42,6 +42,11 @@ test: $(TEST_TARGET) $(PROVIDER_TEST) $(TARGET)
 sim: $(TARGET)
 	./$(TARGET) --sim --a 2 --b 3
 # Build only. Execute --board explicitly after the documented board checks.
+# Rehearse the LED explanation and hold behavior without opening board I/O.
+explain: $(TARGET)
+	./$(TARGET) --sim --a 2 --b 3 --explain --verify-sum
+	./$(TARGET) --sim --a 3 --b 3 --explain --verify-sum
+	./$(TARGET) --sim --a 2 --b 3 --clear --explain --verify-sum
 board: $(TARGET)
 	@printf '%s\n' 'Built. After image/bridge/map checks on Linux HPS: sudo ./$(TARGET) --board --confirm-reference-map'
 debug:

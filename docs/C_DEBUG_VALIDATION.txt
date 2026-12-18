@@ -1,4 +1,7 @@
-Keny Beauzile, SWE-350, Release 3.0.0, December 12, 2026
+SWE-350 | Keny Beauzile | Simple Binary Addition Calculator 4.0.0
+2026-12-17 23:02:44 MST
+Mac host tests. No physical board I/O.
+
 $ make debug
 /Library/Developer/CommandLineTools/usr/bin/make BUILD_DIR=build-debug CFLAGS='-std=c99 -O0 -g3 -Wall -Wextra -pedantic -Werror' test
 mkdir -p build-debug
@@ -19,12 +22,13 @@ PASS unused switch bits
 PASS two-sample confirmation
 PASS bouncing switch sequence
 PASS clear tracks changes and release
+PASS demo sequence with SW0 changing under clear
 PASS startup with clear held
 PASS clear for all 16 pairs
 PASS release preserves confirmation
 PASS reinitialization
 PASS null calculator arguments
-PASS: 12 scenarios, 399 checks (host logic only)
+PASS: 13 scenarios, 469 checks (host logic only)
 ./build-debug/test_providers
 PASS all 16 mocked packed-PIO operand pairs
 PASS generated map validation
@@ -36,5 +40,5 @@ PASS calculator failure transaction and clear
 PASS custom PIO rejects non-board contexts
 PASS: 8 provider scenarios, 213 checks (mocked I/O only)
 sh tests/test_cli.sh ./build-debug/binary_calculator
-PASS: CLI integration, 16 operand pairs, 117 checks (simulation only)
-Exit code: 0
+PASS: CLI integration, 16 operand pairs, 214 checks (simulation only)
+Exit code 0

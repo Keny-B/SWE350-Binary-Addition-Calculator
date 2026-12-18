@@ -11,7 +11,7 @@
 #include <stddef.h>
 /*
  * Function: stub_compute
- * Inputs: unused context, two operands, output. Output: documented fake sum.
+ * Inputs: unused context, two operands, output. Output: three-bit sum calculated in C.
  */
 static bool stub_compute(void *context, uint8_t a, uint8_t b, uint8_t *sum)
 {

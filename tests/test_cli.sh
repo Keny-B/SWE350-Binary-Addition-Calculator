@@ -39,6 +39,30 @@ require_text()
     checks=$((checks + 1))
 }
 
+# Function: require_equation
+# Require an exact equation, including absence of a stale CLEAR marker.
+require_equation()
+{
+    if ! grep -Fx "$1" "$test_dir/out" >/dev/null; then
+        echo "FAIL expected equation $1" >&2
+        cat "$test_dir/out" >&2
+        exit 1
+    fi
+    checks=$((checks + 1))
+}
+
+# Function: expect_explanations
+# Check the number of explanation lines, including the silent first poll.
+expect_explanations()
+{
+    count=$(grep -cF 'LEDs left to right:' "$test_dir/out" || true)
+    if [ "$count" -ne "$1" ]; then
+        echo "FAIL expected $1 explanation lines, got $count" >&2
+        exit 1
+    fi
+    checks=$((checks + 1))
+}
+
 # Check every public operand pair with an independent LED-bit lookup.
 a=0
 while [ "$a" -lt 4 ]; do
@@ -53,10 +77,33 @@ while [ "$a" -lt 4 ]; do
         require_text "A=$a B=$b sum=$answer leds=$bits clear=0 stable=1"
         require_text 'Provider: FPGA_ADDER_STUB'
         require_text 'Stopped; LEDs cleared and I/O resources released.'
+        expect_explanations 0
+
+        # The text and original sample must agree for all 16 settings.
+        case "$bits" in
+            000) lights='4 OFF, 2 OFF, 1 OFF' ;;
+            001) lights='4 OFF, 2 OFF, 1 ON' ;;
+            010) lights='4 OFF, 2 ON, 1 OFF' ;;
+            011) lights='4 OFF, 2 ON, 1 ON' ;;
+            100) lights='4 ON, 2 OFF, 1 OFF' ;;
+            101) lights='4 ON, 2 OFF, 1 ON' ;;
+            110) lights='4 ON, 2 ON, 1 OFF' ;;
+        esac
+        "$binary" --sim --a "$a" --b "$b" --explain --verify-sum >"$test_dir/out" 2>&1
+        require_text "A=$a B=$b sum=$answer leds=$bits clear=0 stable=1"
+        require_equation "$a + $b = $answer | LEDs left to right: $lights"
+        expect_explanations 1
+        "$binary" --a "$a" --b "$b" --clear --explain >"$test_dir/out" 2>&1
+        require_equation "$a + $b = $answer | LEDs left to right: 4 OFF, 2 OFF, 1 OFF | CLEAR held"
+        expect_explanations 1
         b=$((b + 1))
     done
     a=$((a + 1))
 done
+
+# The startup candidate alone cannot establish an equation.
+"$binary" --a 2 --b 3 --iterations 1 --explain >"$test_dir/out" 2>&1
+expect_explanations 0
 
 # Verify the largest answer remains calculated while clear suppresses LEDs.
 "$binary" --a 3 --b 3 --clear >"$test_dir/out" 2>&1
@@ -69,7 +116,7 @@ require_text 'A=0 B=0 sum=0 leds=000 clear=0 stable=1'
 "$binary" --help >"$test_dir/out" 2>&1
 require_text 'Usage:'
 "$binary" --version >"$test_dir/out" 2>&1
-require_text '3.0.0'
+require_text '4.0.0'
 
 # Exercise the new provider/oracle mode without physical I/O.
 "$binary" --sim --provider stub --verify-sum --a 3 --b 3 >"$test_dir/out" 2>&1

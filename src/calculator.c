@@ -69,7 +69,7 @@ bool calculator_step(CalculatorState *state, uint16_t raw_switches,
     if (candidate.stable_valid) {
         next.a = candidate.stable_raw & APP_OPERAND_MASK;
         next.b = (uint8_t)((candidate.stable_raw >> 2U) & APP_OPERAND_MASK);
-        // Release 3 injects the provider and validates its response before commit.
+        // Validate the provider response before committing this sample.
         if (!adder_calculate(&candidate.provider, next.a, next.b, &next.sum)) {
             return false;
         }

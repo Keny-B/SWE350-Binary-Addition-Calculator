@@ -1,18 +1,26 @@
-SWE-350. Simple Binary Addition Calculator, version 3.0.0
-Keny Beauzile, December 12, 2026
+SWE-350   |   Keny Beauzile   |   Simple Binary Addition Calculator 4.0.0
+December 17, 2026   |   macOS, Apple Silicon
 
-Mac arm64, macOS 27.2.1, Apple Clang 21.0.0
-make all test   399 calculator + 213 provider + 117 CLI = 729 passed
-make debug      729 passed
-make sanitize   729 passed, no sanitizer errors
-make hdl-test   16 pairs, 34 assertions, 160 ns of simulation time
+Build                     Calculator   Provider   Command line    Total
+make all test                    469        213            214      896
+make debug                       469        213            214      896
+make sanitize                    469        213            214      896
 
-The three C builds exercise the same suite. The logs retain individual
-commands, return codes and any warnings. The GHDL linker printed macOS
-deployment target warnings. Elaboration and simulation both exited with 0.
+The same 896 checks ran in each configuration. They include the 16 legal
+operand pairs, rejection of invalid inputs, two-sample confirmation, the
+hold-and-release sequence, optional PIO callbacks with simulated registers,
+console explanations, and cleanup. All three configurations passed.
 
-ARMv7 Linux 3.18.0, GCC 4.6.3, GNU Make 3.81
-make CC=gcc all test   729 passed. All 21 tested build inputs matched the local
-source by SHA-256. The executable format is 32-bit ARM ELF. See ARM_VALIDATION.txt.
-These tests exercise logic, mock PIO and the command line.
-See BOARD_IO.txt for physical controls tested with the C stub.
+C_RELEASE_VALIDATION.txt includes tool versions, a manifest check, a clean
+build, all three test groups, sample equations and a board configuration
+syntax check. C_DEBUG_VALIDATION.txt and C_SANITIZER_VALIDATION.txt document
+the other builds. C_LINUX_SYNTAX_CHECK.txt verifies that Clang parsed the
+Linux-only code paths with strict warnings on the host.
+
+HDL_VALIDATION.txt records a separate VHDL-2008 GHDL run. All 16 input pairs
+passed the two circuit checks and both explicit carry assertions passed,
+for 34 assertions overall. The macOS linker issued version warnings. The
+simulation finished normally and produced HDL_WAVEFORM.vcd.
+
+These are host checks. They cover no physical I/O, end-to-end LED timing,
+Eclipse launch, Quartus synthesis or custom FPGA deployment.

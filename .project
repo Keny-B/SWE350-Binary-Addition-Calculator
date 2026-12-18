@@ -2,7 +2,7 @@
 <!-- Keny Beauzile | SWE-350 | Eclipse CDT existing Makefile project descriptor. -->
 <projectDescription>
   <name>SimpleBinaryAdditionCalculator</name>
-  <comment>SWE-350 Release 3 C application with selectable arithmetic providers</comment>
+  <comment>SWE-350 Release 4 binary calculator with optional LED explanations</comment>
   <projects/>
   <buildSpec>
     <buildCommand><name>org.eclipse.cdt.make.core.makeBuilder</name><triggers>clean,full,incremental,</triggers><arguments/></buildCommand>

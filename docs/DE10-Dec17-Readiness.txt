@@ -1,0 +1,20 @@
+SWE-350   |   DE10-Standard calculator   |   December 17, 2026
+Hardware readiness check for Milestone 5
+
+The existing Release 3.0.0 application ran on ARM Linux using the real switches, USER BUTTON and LED ports. C computed the sum. The custom FPGA adder was outside the scope of this check. Both runs matched the 21 expected project files and the course FPGA image file. The bridge was enabled.
+
+Run   Sample    SW3..0    A + B    Sum    Clear    LED command
+  1     8009    0000      0 + 0      0        0    000
+  1     9212    1110      2 + 3      5        0    101
+  1     9437    1111      3 + 3      6        0    110
+  1     9834    1111      3 + 3      6        1    000
+  1     9934    1111      3 + 3      6        0    110
+  2        2    1111      3 + 3      6        0    110
+  2     1427    1111      3 + 3      6        1    000
+  2     1697    1110      2 + 3      5        1    000
+  2     1969    1110      2 + 3      5        0    101
+
+Run 1 verified zero, five, six, and clear at six. Clear was released before the switch moved, so the first run ended early.
+Run 2 completed the hold test. The program kept the LED command at 000 while SW0 moved down and the sum changed to five. On release, the new LED command was 101. Both runs ended with the calculator releasing the hardware.
+
+The LED column is the value the application wrote. These logs do not measure light output or physical response time.

@@ -1,34 +1,31 @@
-# Arithmetic providers and future functionality
+# How the application gets a sum
 
-## Current C stub
+## Software addition in the demonstration
 
-fpga_adder_stub returns a fake FPGA result computed in C. It validates operands
-and the output pointer, returns A+B for the 16 legal pairs, and leaves caller output
-unchanged on failure. It is the default provider in simulation and board modes.
+In both simulation and board mode, `--provider stub` selects `fpga_adder_stub`.
+It adds two unsigned inputs in C. The board still uses real switches, a real
+HPS button and the three red LEDs. The name identifies the role of this
+function in the eventual hardware interface.
 
-```text
-IF output is null OR A>3 OR B>3: RETURN failure
-fake_sum = A+B
-STORE fake_sum; RETURN success
-```
+1. Reject a null destination or either operand outside 0 through 3.
+2. Add A and B. The largest possible answer is six.
+3. Store the sum only on success.
 
-## Implemented transport awaiting physical integration
+## Optional register interface
 
-fpga_adder_compute is a real write/read transport with injected callbacks. Host
-tests use mock callbacks. Board callbacks perform ordered 32-bit accesses to
-explicitly configured PIO offsets in an already mapped reference-system window.
+The `fpga_adder_compute` function can use ordered callbacks for an FPGA
+system with dedicated operand and result registers. The current automated
+tests use a simulated register bank. The standard course image supplies
+switch and LED I/O, with no new arithmetic registers added by this project.
 
-```text
-REQUIRE confirmed generated map and distinct aligned 16-byte slots outside all reserved devices
-WRITE operand PIO = (B<<2)|A
-ORDER write before read
-READ full result PIO
-REJECT callback failure OR result>6
-UPDATE output; RETURN success
-```
+1. Validate the map confirmation, window and two distinct 16-byte register
+   blocks. Reject offsets reserved by the course reference design.
+2. Write `(B << 2) | A` to the operand register.
+3. Read the full result word in order. Reject I/O failures and values over six.
+4. Store the result only after validation.
 
-The provider validator optionally compares the returned result with A+B when
---verify-sum is selected. A mismatch is an error; it never becomes a substituted
-software success. Physical acceptance requires the configured VHDL hardware to
-supply every result. Source transport and standalone HDL tests do not prove that
-communication has occurred on the board.
+The common function `adder_calculate` applies range checks to either
+provider. With `--verify-sum`, it compares the reported value with A + B and
+rejects a mismatch. It never substitutes a fallback result after an error.
+The independent truth tables in the tests help detect common arithmetic
+mistakes even when both the provider and the check use C addition.

@@ -1,6 +1,6 @@
 # Standalone FPGA addition circuit
 
-Release 3 retains the standalone custom VHDL adder scheduled in the project proposal.
+Release 4 includes the standalone VHDL adder described in the project proposal.
 `binary_adder.vhd` adds unsigned operands A and B, each in the range 0 through 3.
 The three-bit result ranges from 0 through 6. Both operands are resized to three
 bits before addition, preserving the carry for 3 + 3 = binary 110.
@@ -25,13 +25,16 @@ switch and LED design must remain available to the ARM application.
 
 ## Simulation
 
-With GHDL installed, run from the project root:
+The three VHDL file headers identify Release 2, when the design was introduced.
+Release 4 reuses those files unchanged and reruns all 34 assertions.
+
+With GHDL installed, run this command from the project root.
 
 ```sh
 make hdl-test
 ```
 
-If GHDL is outside the normal command path:
+For an installation outside the search path, supply the full path.
 
 ```sh
 make hdl-test GHDL=/absolute/path/to/ghdl
@@ -46,7 +49,7 @@ checks both the core and the packed wrapper. Two additional assertions explicitl
 check the maximum-input result 110. A passing run therefore executes 34 assertions.
 The testbench reports each vector and exits automatically on success.
 
-The recorded Release 3 rerun passed all 16 pairs and 34 assertions under GHDL
+The December 17 Release 4 simulation passed all 16 pairs and 34 assertions under GHDL
 6.0.0. See `docs/HDL_VALIDATION.txt` for the captured output, tool identity,
 and host linker warnings, and `docs/HDL_WAVEFORM.vcd` for the simulated signals.
 
@@ -54,4 +57,4 @@ Simulation establishes the standalone circuit's logical behavior. It does not
 establish Quartus synthesis, timing closure, an FPGA bitstream, HPS-to-FPGA
 communication, physical LEDs, or the application's 200 ms response target.
 
-GHDL command reference: <https://ghdl.github.io/ghdl/using/InvokingGHDL.html>.
+[GHDL command reference](https://ghdl.github.io/ghdl/using/InvokingGHDL.html)

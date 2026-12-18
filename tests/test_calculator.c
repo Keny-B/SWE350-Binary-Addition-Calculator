@@ -3,7 +3,7 @@
  * Author: Keny Beauzile
  * Course: SWE-350 Embedded Systems, Grand Canyon University
  * Instructor: Bill Hughes
- * Purpose: Exercise the Release 1 calculator using independent expected values
+ * Purpose: Exercise the Release 4 calculator using independent expected values
  *          and input sequences without accessing physical board registers.
  * References: Milestone 1 Simple Binary Addition Calculator proposal;
  *             calculator.h and adder_stub.h public interface contracts.
@@ -29,7 +29,7 @@ static unsigned scenarios = 0U;
 } while (0)
 
 /*
- * Verify the fake adder response for every legal operand pair.
+ * Verify the software adder response for every legal operand pair.
  * The explicit oracle table is independent of the implementation expression.
  */
 static void test_all_stub_pairs(void)
@@ -193,6 +193,48 @@ static void test_clear_tracks_switches_and_release(void)
 }
 
 /*
+ * Replay the demo with expected values from the switch and LED truth table.
+ * One call represents one poll. A new nibble takes two polls to replace a sum.
+ */
+static void test_demo_sequence(void)
+{
+    static const struct {
+        uint16_t switches;
+        bool held;
+        bool stable;
+        uint8_t a, b, sum, leds;
+    } trace[] = {
+        // Establish zero, then enter two plus three and three plus three.
+        { 0U, false, false, 0U, 0U, 0U, 0U},
+        { 0U, false, true,  0U, 0U, 0U, 0U},
+        {14U, false, true,  0U, 0U, 0U, 0U},
+        {14U, false, true,  2U, 3U, 5U, 5U},
+        {15U, false, true,  2U, 3U, 5U, 5U},
+        {15U, false, true,  3U, 3U, 6U, 6U},
+        // Hold clear, lower SW0, let five settle, then release the button.
+        {15U, true,  true,  3U, 3U, 6U, 0U},
+        {14U, true,  true,  3U, 3U, 6U, 0U},
+        {14U, true,  true,  2U, 3U, 5U, 0U},
+        {14U, false, true,  2U, 3U, 5U, 5U}
+    };
+    CalculatorState state;
+    CalculatorOutput output;
+    size_t i;
+    calculator_init(&state);
+
+    // Check the arithmetic and LED command independently on each poll.
+    for (i = 0U; i < sizeof trace / sizeof trace[0]; ++i) {
+        CHECK(calculator_step(&state, trace[i].switches, trace[i].held, &output));
+        CHECK(output.stable == trace[i].stable);
+        CHECK(output.cleared == trace[i].held);
+        CHECK(output.a == trace[i].a);
+        CHECK(output.b == trace[i].b);
+        CHECK(output.sum == trace[i].sum);
+        CHECK(output.leds == trace[i].leds);
+    }
+}
+
+/*
  * Verify that starting with clear held never displays a nonzero value.
  * Releasing after stable input must restore the current result.
  */
@@ -216,7 +258,7 @@ static void test_startup_with_clear_held(void)
 
 /*
  * Verify the held-clear behavior at every operand combination.
- * Clear affects the LED presentation while preserving the current fake sum.
+ * Clear affects the LED presentation while preserving the current software sum.
  */
 static void test_clear_for_all_pairs(void)
 {
@@ -325,6 +367,7 @@ int main(void)
     run_scenario("two-sample confirmation", test_change_requires_confirmation);
     run_scenario("bouncing switch sequence", test_bouncing_switch_sequence);
     run_scenario("clear tracks changes and release", test_clear_tracks_switches_and_release);
+    run_scenario("demo sequence with SW0 changing under clear", test_demo_sequence);
     run_scenario("startup with clear held", test_startup_with_clear_held);
     run_scenario("clear for all 16 pairs", test_clear_for_all_pairs);
     run_scenario("release preserves confirmation", test_release_does_not_bypass_confirmation);

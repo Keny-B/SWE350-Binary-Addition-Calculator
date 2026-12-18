@@ -1,4 +1,7 @@
-Keny Beauzile, SWE-350, Release 3.0.0, December 12, 2026
+SWE-350 | Keny Beauzile | Simple Binary Addition Calculator 4.0.0
+2026-12-17 23:02:52 MST
+Mac host tests. No physical board I/O.
+
 $ "$GHDL" --version
 GHDL 6.0.0 (6.0.0.r0.ge589c698c) [Dunoon edition]
  Compiled with GNAT Version: 14.2.0
@@ -8,32 +11,33 @@ Written by Tristan Gingold.
 Copyright (C) 2003 - 2026 Tristan Gingold.
 GHDL is free software, covered by the GNU General Public License.  There is NO
 warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-Exit code: 0
-$ make hdl-test
+Exit code 0
+
+$ make hdl-test GHDL="$GHDL"
 mkdir -p build-hdl
-cd "build-hdl" && "ghdl" -a --std=08 "./hdl/binary_adder.vhd" "./hdl/packed_adder.vhd" "./hdl/tb_binary_adder.vhd"
+cd "build-hdl" && "ghdl" -a --std=08 "hdl/binary_adder.vhd" "hdl/packed_adder.vhd" "hdl/tb_binary_adder.vhd"
 cd "build-hdl" && "ghdl" -e --std=08 tb_binary_adder
+ld: warning: object file (build-hdl/e~tb_binary_adder.o) was built for newer 'macOS' version (28.0) than being linked (27.2)
+ld: warning: object file (build-hdl/tb_binary_adder.o) was built for newer 'macOS' version (28.0) than being linked (27.2)
+ld: warning: object file (build-hdl/binary_adder.o) was built for newer 'macOS' version (28.0) than being linked (27.2)
+ld: warning: object file (build-hdl/packed_adder.o) was built for newer 'macOS' version (28.0) than being linked (27.2)
 cd "build-hdl" && "ghdl" -r --std=08 tb_binary_adder --assert-level=error --vcd=binary_adder.vcd
-./hdl/tb_binary_adder.vhd:65:13:@10ns:(report note): PASS input=0 A=0 B=0 expected_sum=0
-./hdl/tb_binary_adder.vhd:65:13:@20ns:(report note): PASS input=1 A=1 B=0 expected_sum=1
-./hdl/tb_binary_adder.vhd:65:13:@30ns:(report note): PASS input=2 A=2 B=0 expected_sum=2
-./hdl/tb_binary_adder.vhd:65:13:@40ns:(report note): PASS input=3 A=3 B=0 expected_sum=3
-./hdl/tb_binary_adder.vhd:65:13:@50ns:(report note): PASS input=4 A=0 B=1 expected_sum=1
-./hdl/tb_binary_adder.vhd:65:13:@60ns:(report note): PASS input=5 A=1 B=1 expected_sum=2
-./hdl/tb_binary_adder.vhd:65:13:@70ns:(report note): PASS input=6 A=2 B=1 expected_sum=3
-./hdl/tb_binary_adder.vhd:65:13:@80ns:(report note): PASS input=7 A=3 B=1 expected_sum=4
-./hdl/tb_binary_adder.vhd:65:13:@90ns:(report note): PASS input=8 A=0 B=2 expected_sum=2
-./hdl/tb_binary_adder.vhd:65:13:@100ns:(report note): PASS input=9 A=1 B=2 expected_sum=3
-./hdl/tb_binary_adder.vhd:65:13:@110ns:(report note): PASS input=10 A=2 B=2 expected_sum=4
-./hdl/tb_binary_adder.vhd:65:13:@120ns:(report note): PASS input=11 A=3 B=2 expected_sum=5
-./hdl/tb_binary_adder.vhd:65:13:@130ns:(report note): PASS input=12 A=0 B=3 expected_sum=3
-./hdl/tb_binary_adder.vhd:65:13:@140ns:(report note): PASS input=13 A=1 B=3 expected_sum=4
-./hdl/tb_binary_adder.vhd:65:13:@150ns:(report note): PASS input=14 A=2 B=3 expected_sum=5
-./hdl/tb_binary_adder.vhd:65:13:@160ns:(report note): PASS input=15 A=3 B=3 expected_sum=6
-./hdl/tb_binary_adder.vhd:78:9:@160ns:(report note): PASS: 16 legal operand pairs; 34 assertions; core and wrapper verified
+hdl/tb_binary_adder.vhd:65:13:@10ns:(report note): PASS input=0 A=0 B=0 expected_sum=0
+hdl/tb_binary_adder.vhd:65:13:@20ns:(report note): PASS input=1 A=1 B=0 expected_sum=1
+hdl/tb_binary_adder.vhd:65:13:@30ns:(report note): PASS input=2 A=2 B=0 expected_sum=2
+hdl/tb_binary_adder.vhd:65:13:@40ns:(report note): PASS input=3 A=3 B=0 expected_sum=3
+hdl/tb_binary_adder.vhd:65:13:@50ns:(report note): PASS input=4 A=0 B=1 expected_sum=1
+hdl/tb_binary_adder.vhd:65:13:@60ns:(report note): PASS input=5 A=1 B=1 expected_sum=2
+hdl/tb_binary_adder.vhd:65:13:@70ns:(report note): PASS input=6 A=2 B=1 expected_sum=3
+hdl/tb_binary_adder.vhd:65:13:@80ns:(report note): PASS input=7 A=3 B=1 expected_sum=4
+hdl/tb_binary_adder.vhd:65:13:@90ns:(report note): PASS input=8 A=0 B=2 expected_sum=2
+hdl/tb_binary_adder.vhd:65:13:@100ns:(report note): PASS input=9 A=1 B=2 expected_sum=3
+hdl/tb_binary_adder.vhd:65:13:@110ns:(report note): PASS input=10 A=2 B=2 expected_sum=4
+hdl/tb_binary_adder.vhd:65:13:@120ns:(report note): PASS input=11 A=3 B=2 expected_sum=5
+hdl/tb_binary_adder.vhd:65:13:@130ns:(report note): PASS input=12 A=0 B=3 expected_sum=3
+hdl/tb_binary_adder.vhd:65:13:@140ns:(report note): PASS input=13 A=1 B=3 expected_sum=4
+hdl/tb_binary_adder.vhd:65:13:@150ns:(report note): PASS input=14 A=2 B=3 expected_sum=5
+hdl/tb_binary_adder.vhd:65:13:@160ns:(report note): PASS input=15 A=3 B=3 expected_sum=6
+hdl/tb_binary_adder.vhd:78:9:@160ns:(report note): PASS: 16 legal operand pairs; 34 assertions; core and wrapper verified
 simulation finished @160ns
-ld: warning: object file (./build-hdl/e~tb_binary_adder.o) was built for newer 'macOS' version (28.0) than being linked (27.2)
-ld: warning: object file (./build-hdl/tb_binary_adder.o) was built for newer 'macOS' version (28.0) than being linked (27.2)
-ld: warning: object file (./build-hdl/binary_adder.o) was built for newer 'macOS' version (28.0) than being linked (27.2)
-ld: warning: object file (./build-hdl/packed_adder.o) was built for newer 'macOS' version (28.0) than being linked (27.2)
-Exit code: 0
+Exit code 0
